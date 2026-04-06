@@ -1,0 +1,543 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --syne: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --accent: #1D9E75;
+    --accent-light: #E1F5EE;
+    --accent-dark: #085041;
+    --danger: #E24B4A;
+    --amber: #EF9F27;
+    --surface: var(--color-background-primary);
+    --surface2: var(--color-background-secondary);
+    --border: var(--color-border-tertiary);
+    --text: var(--color-text-primary);
+    --muted: var(--color-text-secondary);
+  }
+  #app { font-family: var(--syne); max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .header { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; }
+  .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .brand { font-size: 20px; font-weight: 700; color: var(--text); }
+  .tagline { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 1px; }
+  .wallet-bar { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .wallet-label { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .wallet-amount { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .section-label { font-size: 11px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .input-row input { flex: 1; font-family: var(--syne); font-size: 14px; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--border-radius-md); background: var(--surface); color: var(--text); }
+  .input-row input:focus { outline: none; border-color: var(--accent); }
+  .input-row input::placeholder { color: var(--muted); }
+  .btn { font-family: var(--syne); font-size: 13px; font-weight: 500; padding: 10px 18px; border-radius: var(--border-radius-md); border: 0.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+  .agent-log { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 1rem; margin-bottom: 1.5rem; min-height: 60px; font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; max-height: 180px; overflow-y: auto; }
+  .log-entry { display: flex; gap: 8px; margin-bottom: 4px; }
+  .log-time { color: var(--accent); min-width: 70px; }
+  .log-step { color: var(--text); }
+  .log-step.thinking { color: var(--amber); }
+  .log-step.success { color: var(--accent); }
+  .results-grid { display: grid; gap: 10px; margin-bottom: 1.5rem; }
+  .result-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; cursor: pointer; transition: border-color 0.15s; position: relative; }
+  .result-card:hover { border-color: var(--accent); }
+  .result-card.selected, .result-card.winner { border: 2px solid var(--accent); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .card-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .card-platform { font-size: 11px; font-family: var(--mono); padding: 2px 8px; border-radius: 20px; background: var(--surface2); color: var(--muted); border: 0.5px solid var(--border); }
+  .card-metrics { display: flex; gap: 1.5rem; margin-bottom: 10px; }
+  .metric { text-align: center; }
+  .metric-val { font-size: 18px; font-weight: 700; color: var(--text); }
+  .metric-val.price { color: var(--accent); }
+  .metric-label { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .score-bar-wrap { background: var(--surface2); border-radius: 4px; height: 4px; overflow: hidden; flex: 1; }
+  .score-bar { height: 100%; background: var(--accent); border-radius: 4px; }
+  .score-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .score-num { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent); min-width: 36px; }
+  .winner-badge { position: absolute; top: -10px; left: 16px; background: var(--accent); color: #fff; font-size: 11px; font-family: var(--mono); padding: 2px 10px; border-radius: 20px; }
+  .approval-box { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .approval-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .approval-sub { font-size: 13px; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+  .approval-actions { display: flex; gap: 8px; }
+  .hidden { display: none !important; }
+  .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--accent-light); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 6px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .chip { font-size: 12px; font-family: var(--mono); padding: 5px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* UPI GATEWAY MODAL */
+  .gateway-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 100; }
+  .gateway-sheet { background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; padding: 0 0 2rem; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; }
+  .sheet-header { padding: 1.25rem 1.5rem 0.75rem; border-bottom: 0.5px solid var(--border); }
+  .sheet-title { font-size: 13px; color: var(--muted); font-family: var(--mono); margin-bottom: 4px; }
+  .sheet-amount { font-size: 28px; font-weight: 700; color: var(--text); }
+  .sheet-to { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .sheet-body { padding: 1.25rem 1.5rem; }
+  .upi-apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .upi-app { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 10px 6px; border-radius: var(--border-radius-md); border: 0.5px solid var(--border); background: var(--surface2); transition: border-color 0.15s; }
+  .upi-app:hover, .upi-app.active { border-color: var(--accent); background: var(--accent-light); }
+  .upi-app-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .upi-app-name { font-size: 10px; font-family: var(--mono); color: var(--muted); }
+  .upi-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .upi-divider span { font-size: 11px; color: var(--muted); font-family: var(--mono); white-space: nowrap; }
+  .upi-divider hr { flex: 1; border: none; border-top: 0.5px solid var(--border); }
+  .upi-input-wrap { position: relative; margin-bottom: 1rem; }
+  .upi-input { width: 100%; font-family: var(--mono); font-size: 14px; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--border-radius-md); background: var(--surface); color: var(--text); }
+  .upi-input:focus { outline: none; border-color: var(--accent); }
+  .upi-verified { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--accent); font-family: var(--mono); }
+
+  /* PIN screen */
+  .pin-screen { padding: 1.5rem; text-align: center; }
+  .pin-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .pin-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 1.5rem; }
+  .pin-dots { display: flex; gap: 12px; justify-content: center; margin-bottom: 1.5rem; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; transition: all 0.15s; }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 0 auto; }
+  .pin-key { padding: 14px; font-size: 18px; font-weight: 500; border: 0.5px solid var(--border); border-radius: var(--border-radius-md); background: var(--surface2); color: var(--text); cursor: pointer; transition: background 0.1s; font-family: var(--syne); }
+  .pin-key:hover { background: var(--surface); }
+  .pin-key:active { transform: scale(0.95); }
+  .pin-key.del { font-size: 14px; color: var(--muted); }
+
+  /* processing screen */
+  .processing-screen { padding: 2rem 1.5rem; text-align: center; }
+  .processing-ring { width: 64px; height: 64px; border: 3px solid var(--accent-light); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+  .processing-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .processing-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .bank-name { font-size: 13px; color: var(--accent); font-family: var(--mono); margin-top: 8px; }
+
+  /* success screen */
+  .success-screen { text-align: center; padding: 2rem 1rem; }
+  .success-icon { width: 64px; height: 64px; background: var(--accent-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .success-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .success-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .txn-receipt { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; text-align: left; margin-bottom: 1.5rem; }
+  .receipt-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 0.5px solid var(--border); }
+  .receipt-row:last-child { border-bottom: none; }
+  .receipt-key { color: var(--muted); font-family: var(--mono); }
+  .receipt-val { color: var(--text); font-weight: 500; }
+</style>
+
+<div id="app">
+  <div class="header">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <div>
+      <div class="brand">CartMind</div>
+      <div class="tagline">agentic upi commerce</div>
+    </div>
+  </div>
+
+  <div class="wallet-bar">
+    <div>
+      <div class="wallet-label">wallet balance</div>
+      <div class="wallet-amount" id="walletAmt">₹2,450.00</div>
+    </div>
+    <div style="text-align:right">
+      <div class="wallet-label">upi id</div>
+      <div style="font-size:13px;font-family:var(--mono);color:var(--text)">kush@cartmind</div>
+    </div>
+  </div>
+
+  <!-- SEARCH PHASE -->
+  <div id="searchPhase">
+    <div class="section-label">what do you want?</div>
+    <div class="input-row">
+      <input type="text" id="userQuery" placeholder="e.g. chicken burger under ₹300, fast delivery" />
+      <button class="btn btn-primary" onclick="startAgent()">Search</button>
+    </div>
+    <div class="quick-chips">
+      <span class="chip" onclick="setQuery('chicken burger under ₹300')">chicken burger ₹300</span>
+      <span class="chip" onclick="setQuery('veg pizza under ₹250 good rating')">veg pizza ₹250</span>
+      <span class="chip" onclick="setQuery('cold coffee under ₹150 quick delivery')">cold coffee ₹150</span>
+      <span class="chip" onclick="setQuery('biryani under ₹200')">biryani ₹200</span>
+    </div>
+  </div>
+
+  <!-- AGENT PHASE -->
+  <div id="agentPhase" class="hidden">
+    <div class="section-label">agent log</div>
+    <div class="agent-log" id="agentLog"></div>
+    <div id="resultsSection" class="hidden">
+      <div class="section-label">options found</div>
+      <div class="results-grid" id="resultsGrid"></div>
+      <div id="approvalBox" class="approval-box">
+        <div class="approval-title" id="approvalTitle"></div>
+        <div class="approval-sub" id="approvalSub"></div>
+        <div class="approval-actions">
+          <button class="btn btn-primary" onclick="openGateway()">Approve & Pay via UPI</button>
+          <button class="btn btn-danger" onclick="resetApp()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS PHASE -->
+  <div id="successPhase" class="hidden">
+    <div class="success-screen">
+      <div class="success-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">Payment successful.</div>
+      <div class="success-sub" id="successSub"></div>
+    </div>
+    <div class="txn-receipt" id="txnReceipt"></div>
+    <button class="btn btn-full" onclick="resetApp()">New order</button>
+  </div>
+</div>
+
+<!-- UPI GATEWAY OVERLAY -->
+<div id="gatewayOverlay" class="gateway-overlay hidden">
+  <div class="gateway-sheet">
+    <div class="sheet-handle"></div>
+
+    <!-- Step 1: choose UPI app -->
+    <div id="step1">
+      <div class="sheet-header">
+        <div class="sheet-title">paying via upi</div>
+        <div class="sheet-amount" id="gwAmount">₹249</div>
+        <div class="sheet-to" id="gwTo">to burgersingh@zomato</div>
+      </div>
+      <div class="sheet-body">
+        <div class="section-label" style="margin-bottom:0.5rem">choose app</div>
+        <div class="upi-apps">
+          <div class="upi-app" onclick="selectApp(this,'PhonePe')">
+            <div class="upi-app-icon" style="background:#5f259f">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+            </div>
+            <div class="upi-app-name">PhonePe</div>
+          </div>
+          <div class="upi-app" onclick="selectApp(this,'Google Pay')">
+            <div class="upi-app-icon" style="background:#fff;border:0.5px solid #eee">
+              <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            </div>
+            <div class="upi-app-name">GPay</div>
+          </div>
+          <div class="upi-app" onclick="selectApp(this,'Paytm')">
+            <div class="upi-app-icon" style="background:#00b9f1">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            </div>
+            <div class="upi-app-name">Paytm</div>
+          </div>
+          <div class="upi-app" onclick="selectApp(this,'BHIM')">
+            <div class="upi-app-icon" style="background:#00529c">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="upi-app-name">BHIM</div>
+          </div>
+        </div>
+        <div class="upi-divider"><hr><span>or enter upi id</span><hr></div>
+        <div class="upi-input-wrap">
+          <input class="upi-input" id="upiIdInput" type="text" placeholder="yourname@bank" value="kush@cartmind" oninput="verifyUpi(this)" />
+          <span class="upi-verified" id="upiVerified">verified</span>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="goToPin()">Continue</button>
+        <div style="height:8px"></div>
+        <button class="btn btn-full" onclick="closeGateway()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Step 2: PIN -->
+    <div id="step2" class="hidden">
+      <div class="pin-screen">
+        <div style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-bottom:4px" id="pinBankLabel">kush@cartmind</div>
+        <div class="pin-title">Enter UPI PIN</div>
+        <div class="pin-sub" id="pinAmtLabel">paying ₹249</div>
+        <div class="pin-dots" id="pinDots">
+          <div class="pin-dot"></div><div class="pin-dot"></div>
+          <div class="pin-dot"></div><div class="pin-dot"></div>
+          <div class="pin-dot"></div><div class="pin-dot"></div>
+        </div>
+        <div class="pin-pad">
+          <div class="pin-key" onclick="pinKey('1')">1</div>
+          <div class="pin-key" onclick="pinKey('2')">2</div>
+          <div class="pin-key" onclick="pinKey('3')">3</div>
+          <div class="pin-key" onclick="pinKey('4')">4</div>
+          <div class="pin-key" onclick="pinKey('5')">5</div>
+          <div class="pin-key" onclick="pinKey('6')">6</div>
+          <div class="pin-key" onclick="pinKey('7')">7</div>
+          <div class="pin-key" onclick="pinKey('8')">8</div>
+          <div class="pin-key" onclick="pinKey('9')">9</div>
+          <div class="pin-key" onclick="closeGateway()" style="font-size:11px;color:var(--muted)">cancel</div>
+          <div class="pin-key" onclick="pinKey('0')">0</div>
+          <div class="pin-key del" onclick="pinDel()">del</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: processing -->
+    <div id="step3" class="hidden">
+      <div class="processing-screen">
+        <div class="processing-ring"></div>
+        <div class="processing-title" id="processingTitle">Authenticating...</div>
+        <div class="processing-sub" id="processingSub">do not close this screen</div>
+        <div class="bank-name" id="bankNameLabel"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const MOCK_DATA = {
+  burger: [
+    { name: "Burger Singh – Classic Chicken", platform: "Zomato", price: 249, rating: 4.5, eta: 22, upi: "burgersingh@zomato" },
+    { name: "McDonald's McSpicy", platform: "Swiggy", price: 219, rating: 4.1, eta: 28, upi: "mcdonalds@swiggy" },
+    { name: "Burger Barn – Crispy Delight", platform: "Direct", price: 199, rating: 3.8, eta: 40, upi: "burgerbarn@upi" },
+    { name: "Carl's Jr. Charbroiled", platform: "Zomato", price: 289, rating: 4.6, eta: 35, upi: "carlsjr@zomato" },
+  ],
+  pizza: [
+    { name: "Domino's Veggie Paradise", platform: "Swiggy", price: 229, rating: 4.2, eta: 25, upi: "dominos@swiggy" },
+    { name: "Pizza Hut Farmhouse", platform: "Zomato", price: 245, rating: 4.4, eta: 30, upi: "pizzahut@zomato" },
+    { name: "La Pino'z Veg Special", platform: "Direct", price: 199, rating: 4.0, eta: 38, upi: "lapinoz@upi" },
+  ],
+  coffee: [
+    { name: "Starbucks Cold Brew", platform: "Swiggy", price: 145, rating: 4.6, eta: 18, upi: "starbucks@swiggy" },
+    { name: "Blue Tokai Cold Coffee", platform: "Direct", price: 120, rating: 4.7, eta: 30, upi: "bluetokai@upi" },
+    { name: "Café Coffee Day Classic", platform: "Zomato", price: 99, rating: 3.9, eta: 22, upi: "ccd@zomato" },
+  ],
+  biryani: [
+    { name: "Behrouz Chicken Biryani", platform: "Swiggy", price: 189, rating: 4.5, eta: 35, upi: "behrouz@swiggy" },
+    { name: "Paradise Hyderabadi", platform: "Zomato", price: 175, rating: 4.3, eta: 40, upi: "paradise@zomato" },
+    { name: "Biryani Blues Special", platform: "Direct", price: 159, rating: 4.1, eta: 50, upi: "biryaniblues@upi" },
+  ]
+};
+
+let walletBalance = 2450;
+let selectedItem = null;
+let agentReasoning = "";
+let pinValue = "";
+let selectedApp = null;
+
+function setQuery(q) { document.getElementById('userQuery').value = q; }
+function detectCategory(q) {
+  const s = q.toLowerCase();
+  if (s.includes('burger')) return 'burger';
+  if (s.includes('pizza')) return 'pizza';
+  if (s.includes('coffee')) return 'coffee';
+  if (s.includes('biryani')) return 'biryani';
+  return 'burger';
+}
+function extractMaxPrice(q) { const m = q.match(/₹?\s*(\d+)/); return m ? parseInt(m[1]) : 999; }
+function scoreItem(item, maxPrice) {
+  const p = Math.max(0, 100 - (item.price / maxPrice) * 100);
+  const r = ((item.rating - 1) / 4) * 100;
+  const e = Math.max(0, 100 - (item.eta / 60) * 100);
+  return Math.round(p * 0.40 + r * 0.35 + e * 0.25);
+}
+function log(msg, type='') {
+  const now = new Date().toTimeString().slice(0,8);
+  const el = document.getElementById('agentLog');
+  const d = document.createElement('div');
+  d.className = 'log-entry';
+  d.innerHTML = `<span class="log-time">${now}</span><span class="log-step ${type}">${type==='thinking'?'<span class="spinner"></span>':''}${msg}</span>`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+function delay(ms) { return new Promise(r => setTimeout(r,ms)); }
+
+async function startAgent() {
+  const query = document.getElementById('userQuery').value.trim();
+  if (!query) return;
+  document.getElementById('searchPhase').classList.add('hidden');
+  document.getElementById('agentPhase').classList.remove('hidden');
+  document.getElementById('agentLog').innerHTML = '';
+  document.getElementById('resultsSection').classList.add('hidden');
+
+  const category = detectCategory(query);
+  const maxPrice = extractMaxPrice(query);
+  let candidates = MOCK_DATA[category].filter(i => i.price <= maxPrice);
+  if (!candidates.length) candidates = MOCK_DATA[category];
+
+  await delay(400); log('Received: "' + query + '"','success');
+  await delay(500); log('Constraints parsed — max ₹' + maxPrice,'');
+  await delay(600); log('Querying Swiggy, Zomato, Direct in parallel...','thinking');
+  await delay(900); log(MOCK_DATA[category].length + ' results found. Filtering...','');
+  await delay(400); log(candidates.length + ' match budget.','success');
+  await delay(500); log('Scoring: price 40% · rating 35% · delivery 25%...','thinking');
+  await delay(700);
+
+  const scored = candidates.map(i => ({...i, score: scoreItem(i, maxPrice)})).sort((a,b) => b.score - a.score);
+  scored.forEach((item,i) => log(`#${i+1} ${item.name} — score ${item.score}`, i===0?'success':''));
+
+  await delay(400);
+  try {
+    log('Claude explaining recommendation...','thinking');
+    const prompt = `You are CartMind AI. User wants: "${query}"
+Scored options:
+${scored.map((s,i) => `${i+1}. ${s.name} (${s.platform}) — ₹${s.price}, ⭐${s.rating}, ${s.eta}min, score:${s.score}`).join('\n')}
+In 2 sentences explain why #1 wins. Be specific about tradeoffs. No markdown.`;
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:1000, messages:[{role:"user",content:prompt}] })
+    });
+    const data = await resp.json();
+    agentReasoning = data.content?.[0]?.text || "";
+  } catch(e) {
+    agentReasoning = `${scored[0].name} scores highest — strong balance of price, ${scored[0].rating}-star rating, and ${scored[0].eta}-min ETA.`;
+  }
+
+  log('Recommendation ready.','success');
+  selectedItem = scored[0];
+  renderResults(scored);
+}
+
+function renderResults(scored) {
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = '';
+  scored.forEach((item,i) => {
+    const card = document.createElement('div');
+    card.className = 'result-card' + (i===0?' winner':'');
+    card.onclick = () => selectItem(item, card);
+    card.innerHTML = `
+      ${i===0?'<div class="winner-badge">agent pick</div>':''}
+      <div class="card-top">
+        <div class="card-name">${item.name}</div>
+        <div class="card-platform">${item.platform}</div>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><div class="metric-val price">₹${item.price}</div><div class="metric-label">price</div></div>
+        <div class="metric"><div class="metric-val">${item.rating}</div><div class="metric-label">rating</div></div>
+        <div class="metric"><div class="metric-val">${item.eta}m</div><div class="metric-label">eta</div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${item.score}%"></div></div>
+        <div class="score-num">${item.score}</div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('approvalTitle').textContent = 'Agent recommends: ' + scored[0].name;
+  document.getElementById('approvalSub').textContent = agentReasoning || `₹${scored[0].price} · ⭐${scored[0].rating} · ${scored[0].eta} min delivery via ${scored[0].platform}`;
+  document.getElementById('resultsSection').classList.remove('hidden');
+}
+
+function selectItem(item, cardEl) {
+  document.querySelectorAll('.result-card').forEach(c => { c.classList.remove('selected','winner'); });
+  cardEl.classList.add('selected');
+  selectedItem = item;
+  document.getElementById('approvalTitle').textContent = 'Selected: ' + item.name;
+  document.getElementById('approvalSub').textContent = `₹${item.price} · ${item.platform} · ${item.eta} min delivery`;
+}
+
+function openGateway() {
+  if (!selectedItem) return;
+  pinValue = ''; selectedApp = null;
+  document.getElementById('gwAmount').textContent = '₹' + selectedItem.price;
+  document.getElementById('gwTo').textContent = 'to ' + selectedItem.upi;
+  document.getElementById('pinAmtLabel').textContent = 'paying ₹' + selectedItem.price;
+  document.getElementById('upiIdInput').value = 'kush@cartmind';
+  document.getElementById('upiVerified').style.display = 'block';
+  showStep('step1');
+  document.getElementById('gatewayOverlay').classList.remove('hidden');
+}
+
+function closeGateway() {
+  document.getElementById('gatewayOverlay').classList.add('hidden');
+}
+
+function showStep(id) {
+  ['step1','step2','step3'].forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function selectApp(el, name) {
+  document.querySelectorAll('.upi-app').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+  selectedApp = name;
+  document.getElementById('upiIdInput').value = 'kush@' + name.toLowerCase().replace(' ','');
+}
+
+function verifyUpi(input) {
+  const v = document.getElementById('upiVerified');
+  v.style.display = input.value.includes('@') ? 'block' : 'none';
+}
+
+function goToPin() {
+  pinValue = '';
+  updatePinDots();
+  document.getElementById('pinBankLabel').textContent = document.getElementById('upiIdInput').value || 'kush@cartmind';
+  showStep('step2');
+}
+
+function pinKey(k) {
+  if (pinValue.length >= 6) return;
+  pinValue += k;
+  updatePinDots();
+  if (pinValue.length === 6) setTimeout(processPayment, 300);
+}
+
+function pinDel() {
+  pinValue = pinValue.slice(0,-1);
+  updatePinDots();
+}
+
+function updatePinDots() {
+  document.querySelectorAll('.pin-dot').forEach((d,i) => {
+    d.classList.toggle('filled', i < pinValue.length);
+  });
+}
+
+async function processPayment() {
+  showStep('step3');
+  const app = selectedApp || 'CartMind Pay';
+  document.getElementById('bankNameLabel').textContent = app;
+
+  const steps = [
+    ['Authenticating...','verifying upi pin'],
+    ['Connecting to bank...','establishing secure channel'],
+    ['Deducting amount...','₹' + selectedItem.price + ' from wallet'],
+    ['Confirming with merchant...','awaiting ' + selectedItem.platform],
+  ];
+
+  for (const [title, sub] of steps) {
+    document.getElementById('processingTitle').textContent = title;
+    document.getElementById('processingSub').textContent = sub;
+    await delay(600);
+  }
+
+  walletBalance -= selectedItem.price;
+  document.getElementById('walletAmt').textContent = '₹' + walletBalance.toFixed(2);
+  document.getElementById('gatewayOverlay').classList.add('hidden');
+  showSuccessScreen();
+}
+
+function showSuccessScreen() {
+  document.getElementById('agentPhase').classList.add('hidden');
+  document.getElementById('successPhase').classList.remove('hidden');
+
+  const utr = 'UTR' + Date.now().toString().slice(-9);
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const dateStr = now.toLocaleDateString('en-IN');
+
+  document.getElementById('successSub').textContent =
+    `₹${selectedItem.price} paid to ${selectedItem.name}. Estimated delivery in ${selectedItem.eta} min.`;
+
+  document.getElementById('txnReceipt').innerHTML = `
+    <div class="receipt-row"><span class="receipt-key">utr number</span><span class="receipt-val">${utr}</span></div>
+    <div class="receipt-row"><span class="receipt-key">item</span><span class="receipt-val">${selectedItem.name}</span></div>
+    <div class="receipt-row"><span class="receipt-key">platform</span><span class="receipt-val">${selectedItem.platform}</span></div>
+    <div class="receipt-row"><span class="receipt-key">amount</span><span class="receipt-val" style="color:var(--accent)">₹${selectedItem.price}</span></div>
+    <div class="receipt-row"><span class="receipt-key">paid to</span><span class="receipt-val">${selectedItem.upi}</span></div>
+    <div class="receipt-row"><span class="receipt-key">paid from</span><span class="receipt-val">kush@cartmind</span></div>
+    <div class="receipt-row"><span class="receipt-key">date & time</span><span class="receipt-val">${dateStr}, ${timeStr}</span></div>
+    <div class="receipt-row"><span class="receipt-key">status</span><span class="receipt-val" style="color:var(--accent)">success</span></div>
+  `;
+}
+
+function resetApp() {
+  document.getElementById('searchPhase').classList.remove('hidden');
+  document.getElementById('agentPhase').classList.add('hidden');
+  document.getElementById('successPhase').classList.add('hidden');
+  document.getElementById('userQuery').value = '';
+  selectedItem = null; agentReasoning = ''; pinValue = ''; selectedApp = null;
+}
+</script>
